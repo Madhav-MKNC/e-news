@@ -1,0 +1,48 @@
+{
+  "period_start": "2026-11-04",
+  "period_end": "2026-11-15",
+  "stories": [],
+  "manual_items": [],
+  "stage_status": {
+    "fetch": "Not implemented",
+    "classify": "Not implemented",
+    "process": "Not run",
+    "translate": "Not run",
+    "arrange": "Not run",
+    "generate": "Not run"
+  },
+  "editions": {
+    "KA": {
+      "status": "Not generated",
+      "file": null
+    },
+    "KL": {
+      "status": "Not generated",
+      "file": null
+    },
+    "TN": {
+      "status": "Not generated",
+      "file": null
+    },
+    "TS": {
+      "status": "Not generated",
+      "file": null
+    },
+    "AP": {
+      "status": "Not generated",
+      "file": null
+    }
+  },
+  "logs": [
+    {
+      "stage": "fetch",
+      "status": "Not implemented",
+      "message": "Connect the scraper module to collect articles for this date range."
+    },
+    {
+      "stage": "classify",
+      "status": "Not implemented",
+      "message": "Connect state relevance and category classification."
+    }
+  ]
+}

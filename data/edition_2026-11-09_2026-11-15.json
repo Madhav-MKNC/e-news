@@ -1,0 +1,93 @@
+{
+  "period_start": "2026-11-09",
+  "period_end": "2026-11-15",
+  "stories": [],
+  "manual_items": [],
+  "stage_status": {
+    "fetch": "Not implemented",
+    "classify": "Not implemented",
+    "process": "Not implemented",
+    "translate": "Not implemented",
+    "arrange": "Not implemented",
+    "generate": "Not implemented"
+  },
+  "editions": {
+    "KA": {
+      "status": "Not generated",
+      "file": null
+    },
+    "KL": {
+      "status": "Not generated",
+      "file": null
+    },
+    "TN": {
+      "status": "Not generated",
+      "file": null
+    },
+    "TS": {
+      "status": "Not generated",
+      "file": null
+    },
+    "AP": {
+      "status": "Not generated",
+      "file": null
+    }
+  },
+  "logs": [
+    {
+      "stage": "fetch",
+      "status": "Not implemented",
+      "message": "Connect the scraper module to collect articles for this date range."
+    },
+    {
+      "stage": "classify",
+      "status": "Not implemented",
+      "message": "Connect state relevance and category classification."
+    },
+    {
+      "stage": "process",
+      "status": "Not implemented",
+      "message": "Connect deduplication, validation, summarization and editorial cleanup."
+    },
+    {
+      "stage": "fetch",
+      "status": "Not implemented",
+      "message": "Connect the scraper module to collect articles for this date range."
+    },
+    {
+      "stage": "classify",
+      "status": "Not implemented",
+      "message": "Connect state relevance and category classification."
+    },
+    {
+      "stage": "process",
+      "status": "Not implemented",
+      "message": "Connect deduplication, validation, summarization and editorial cleanup."
+    },
+    {
+      "stage": "generate",
+      "status": "Not implemented",
+      "message": "Connect HTML-to-PDF rendering for each state edition."
+    },
+    {
+      "stage": "generate",
+      "status": "Not implemented",
+      "message": "Connect HTML-to-PDF rendering for each state edition."
+    },
+    {
+      "stage": "arrange",
+      "status": "Not implemented",
+      "message": "Connect story ranking and template layout selection."
+    },
+    {
+      "stage": "translate",
+      "status": "Not implemented",
+      "message": "Connect Kannada, Malayalam, Tamil and Telugu translation."
+    },
+    {
+      "stage": "translate",
+      "status": "Not implemented",
+      "message": "Connect Kannada, Malayalam, Tamil and Telugu translation."
+    }
+  ]
+}

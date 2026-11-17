@@ -1,0 +1,193 @@
+{% extends "base.html" %} {% block title %}Dashboard · Weekly E-Newspaper{%
+endblock %} {% block content %}
+<div
+    class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4"
+>
+    <div>
+        <h3 class="mb-1">Newspaper dashboard</h3>
+        <div class="text-secondary">
+            Run individual stages or the full workflow.
+        </div>
+    </div>
+    <form
+        method="post"
+        action="{{ url_for('select_edition') }}"
+        class="d-flex flex-wrap gap-2 align-items-end"
+    >
+        <div>
+            <label class="form-label small">Coverage start</label
+            ><input
+                class="form-control"
+                type="date"
+                name="start"
+                value="{{ start }}"
+                required
+            />
+        </div>
+        <div>
+            <label class="form-label small">Coverage end</label
+            ><input
+                class="form-control"
+                type="date"
+                name="end"
+                value="{{ end }}"
+                required
+            />
+        </div>
+        <button class="btn btn-outline-dark">Open edition</button>
+    </form>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="small text-secondary text-uppercase fw-semibold mb-1">
+            Selected coverage period
+        </div>
+        <h5 class="mb-0">
+            {{ start }} <span class="text-secondary">to</span> {{ end }}
+        </h5>
+        <div class="small text-secondary mt-2">
+            All scraping and editorial validation must enforce this exact date
+            window.
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Pipeline</h5>
+    <span class="small text-secondary">Each stage can run independently</span>
+</div>
+<div class="row g-3 mb-4">
+    {% for key, label in stages %}
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div
+                    class="d-flex justify-content-between align-items-center mb-2"
+                >
+                    <h6 class="mb-0">{{ label }}</h6>
+                    <span class="badge text-bg-secondary"
+                        >{{ edition.stage_status.get(key, 'Not run') }}</span
+                    >
+                </div>
+                <form
+                    method="post"
+                    action="{{ url_for('run_stage', stage=key) }}"
+                >
+                    <input
+                        type="hidden"
+                        name="start"
+                        value="{{ start }}"
+                    /><input type="hidden" name="end" value="{{ end }}" />
+                    <button class="btn btn-sm btn-outline-primary w-100">
+                        Run stage
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">State editions</h5>
+        <div class="row g-2">
+            {% for code, info in states.items() %}
+            <div class="col-6 col-md">
+                <div class="edition-tile">
+                    <div class="fw-bold">{{ code }}</div>
+                    <div class="small text-secondary">{{ info.name }}</div>
+                    <div class="small">{{ info.language }}</div>
+                    <span class="badge text-bg-light mt-2"
+                        >{{ edition.editions[code].status }}</span
+                    >
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">Add manual content</h5>
+        <form
+            method="post"
+            action="{{ url_for('add_manual_item') }}"
+            enctype="multipart/form-data"
+        >
+            <input type="hidden" name="start" value="{{ start }}" /><input
+                type="hidden"
+                name="end"
+                value="{{ end }}"
+            />
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Headline</label
+                    ><input class="form-control" name="title" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Category</label
+                    ><select class="form-select" name="category">
+                        <option value="local">Local</option>
+                        <option value="national">National</option>
+                        <option value="international">International</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">State (for local)</label
+                    ><select class="form-select" name="state">
+                        {% for code, info in states.items() %}
+                        <option value="{{ code }}">
+                            {{ code }} · {{ info.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Content</label
+                    ><textarea
+                        class="form-control"
+                        rows="3"
+                        name="body"
+                        required
+                    ></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Image (optional)</label
+                    ><input
+                        class="form-control"
+                        type="file"
+                        name="image"
+                        accept="image/*"
+                    />
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <button class="btn btn-dark w-100">
+                        Add to content pipeline
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center">
+    <div class="small text-secondary">
+        Starter scaffold: stage buttons are wired, but processing modules still
+        need implementation.
+    </div>
+    <form
+        method="post"
+        action="{{ url_for('reset_temporary') }}"
+        onsubmit="
+            return confirm('Clear temporary uploads and generated outputs?');
+        "
+    >
+        <button class="btn btn-sm btn-outline-danger">
+            Clear temporary files
+        </button>
+    </form>
+</div>
+{% endblock %}

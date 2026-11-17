@@ -1,0 +1,22 @@
+body {
+    background: #f5f6f8;
+    color: #20242a;
+}
+
+.card {
+    border-radius: 12px;
+}
+
+.edition-tile {
+    border: 1px solid #e6e8eb;
+    border-radius: 10px;
+    padding: 14px;
+    height: 100%;
+    background: #fff;
+}
+
+.form-control,
+.form-select,
+.btn {
+    border-radius: 8px;
+}
