@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Story editor' if story else 'Manual story' }} | SA News{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Editorial</span><h1>{{ 'Story editor' if story else 'Add manual story' }}</h1><p>{{ start }} to {{ end }} · only confirmed publication dates inside the coverage window are printed.</p></div>
+  <div class="page-actions"><a class="btn btn-ghost" href="{{ url_for('news_library', start=start, end=end) }}">Back to library</a></div>
+</div>
+{% if story and story.review_reason %}<div class="notice notice-warning" style="margin:0 0 18px;width:100%">{{ story.review_reason }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  <div class="row-split">
+    <section class="panel"><div class="panel-body stack">
+      {{ form_fields() }}
+      <div><label class="form-label">Headline</label><input class="form-control" name="title" value="{{ (story.processed_title or story.title) if story else '' }}" required></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label class="form-label">Category</label><select class="form-select" name="category">{% for category in categories %}<option value="{{ category }}" {% if (story and story.category == category) or (not story and category == 'national') %}selected{% endif %}>{{ category|capitalize }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">State (local only)</label><select class="form-select" name="state">{% for code, info in states.items() %}<option value="{{ code }}" {% if story and story.state == code %}selected{% endif %}>{{ info.name }}</option>{% endfor %}</select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label class="form-label">Publication date</label><input class="form-control" type="date" name="published_date" value="{{ (story.published_date or '') if story else end }}" {% if not story %}required{% endif %}></div>
+        <div><label class="form-label">Priority</label><input class="form-control" type="number" name="priority" min="0" max="9" value="{{ story.priority if story else 0 }}"></div>
+      </div>
+      {% if story %}<label class="inline" style="gap:8px"><input type="checkbox" name="confirm_classification" value="1" {% if story.classification_edited %}checked{% endif %}> Keep this category and state as my editorial correction.</label>{% endif %}
+      <div><label class="form-label">Summary</label><textarea class="form-control" name="summary" rows="3">{{ story.summary if story else '' }}</textarea><div class="form-text">Shown as the deck under the headline.</div></div>
+      <div><label class="form-label">Article content</label><textarea class="form-control" name="body" rows="14" required>{{ (story.processed_body or story.body) if story else '' }}</textarea></div>
+    </div></section>
+    <div class="stack">
+      <section class="panel"><div class="panel-head"><h2>Attribution</h2></div><div class="panel-body stack">
+        <div><label class="form-label">Source name</label><input class="form-control" name="source_name" value="{{ story.source_name if story else '' }}"></div>
+        <div><label class="form-label">Source link</label><input class="form-control" type="url" name="url" value="{{ story.url if story else '' }}"></div>
+        {% if story %}<div><label class="form-label">Editorial status</label><select class="form-select" name="editorial_status">{% for status in ['included', 'review', 'excluded'] %}<option value="{{ status }}" {% if story.editorial_status == status or (story.editorial_status in ['pending', 'duplicate'] and status == 'review') %}selected{% endif %}>{{ status|capitalize }}</option>{% endfor %}</select></div>{% endif %}
+      </div></section>
+      <section class="panel"><div class="panel-head"><h2>Image</h2><span class="hint">Optional</span></div><div class="panel-body stack">
+        {% if story and story.image %}<img class="story-image" alt="Story image" src="{{ url_for('story_image', kind='upload', filename=story.image) }}">{% elif story and story.cached_image %}<img class="story-image" alt="Story image" src="{{ url_for('story_image', kind='cached', filename=story.cached_image) }}">{% elif story and story.image_url %}<span class="muted" style="font-size:12px">The collected image downloads during arrangement.</span>{% endif %}
+        <div><label class="form-label">Upload image</label><input class="form-control" type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"><div class="form-text">Up to 8 MB. Use images you may publish.</div></div>
+        <div><label class="form-label">Caption</label><input class="form-control" name="image_caption" value="{{ story.image_caption if story else '' }}"></div>
+        <div><label class="form-label">Credit</label><input class="form-control" name="image_credit" value="{{ story.image_credit if story else '' }}"></div>
+        {% if story and (story.image or story.cached_image) %}<label class="inline" style="gap:8px"><input type="checkbox" name="remove_image" value="1"> Remove image from story</label>{% endif %}
+      </div></section>
+      <button class="btn btn-brand">{{ 'Save story' if story else 'Add story' }}</button>
+    </div>
+  </div>
+</form>
+{% if story %}
+<details class="original panel panel-body mt-18">
+  <summary>Original source content and attribution</summary>
+  <h3 style="font-size:15px;margin-top:14px">{{ story.original_title }}</h3>
+  <div class="preserve-lines muted">{{ story.original_body }}</div>
+  <ul class="mt-18">{% for reference in story.references %}<li>{{ reference.name }} {% if reference.url %}<a href="{{ reference.url }}" target="_blank" rel="noopener">Source link</a>{% endif %}</li>{% endfor %}</ul>
+  <div class="muted" style="font-size:11.5px">Collected {{ story.fetched_at }}</div>
+</details>
+{% endif %}
+{% endblock %}

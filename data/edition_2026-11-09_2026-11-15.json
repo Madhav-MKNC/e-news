@@ -1,36 +1,89 @@
 {
   "period_start": "2026-11-09",
   "period_end": "2026-11-15",
-  "stories": [],
-  "manual_items": [],
+  "stories": [
+    {
+      "title": "Kalua pagla gya",
+      "body": "Kalwa pagla gya bichua",
+      "category": "local",
+      "state": "KA",
+      "published_date": "2026-11-15",
+      "source_name": "Manual submission",
+      "url": "",
+      "image_caption": "",
+      "image_credit": "",
+      "priority": 0,
+      "id": "ca3e929d3021415cb28fa4166f100bc7",
+      "content_origin": "manual",
+      "source": "manual",
+      "original_title": "Kalua pagla gya",
+      "original_body": "Kalwa pagla gya bichua",
+      "source_category": "local",
+      "source_state": "KA",
+      "fetched_at": "2026-11-19T00:06:28.721646+05:30",
+      "image": null,
+      "image_url": null,
+      "processed_title": "Kalua pagla gya",
+      "processed_body": "Kalwa pagla gya bichua",
+      "summary": "Bakchunar",
+      "translations": {},
+      "references": [],
+      "editorial_status": "included",
+      "review_reason": "",
+      "classification_edited": true,
+      "copy_edited": true,
+      "processing_hash": "e48c205c664cab43c1fab8bf229ebefa0ebf908bff445de1a52dd0343494ea90"
+    }
+  ],
   "stage_status": {
-    "fetch": "Not implemented",
-    "classify": "Not implemented",
-    "process": "Not implemented",
-    "translate": "Not implemented",
-    "arrange": "Not implemented",
-    "generate": "Not implemented"
+    "fetch": "Failed",
+    "classify": "Completed",
+    "process": "Completed",
+    "translate": "Failed",
+    "arrange": "Failed",
+    "generate": "Failed",
+    "validate": "Completed"
   },
   "editions": {
     "KA": {
-      "status": "Not generated",
-      "file": null
+      "status": "Needs generation",
+      "file": null,
+      "preview_file": null,
+      "template": "classic",
+      "masthead": "ವಾರದ ಸುದ್ದಿ",
+      "story_ids": []
     },
     "KL": {
-      "status": "Not generated",
-      "file": null
+      "status": "Needs generation",
+      "file": null,
+      "preview_file": null,
+      "template": "classic",
+      "masthead": "വാരവാർത്ത",
+      "story_ids": []
     },
     "TN": {
-      "status": "Not generated",
-      "file": null
+      "status": "Needs generation",
+      "file": null,
+      "preview_file": null,
+      "template": "classic",
+      "masthead": "வாரச் செய்திகள்",
+      "story_ids": []
     },
     "TS": {
-      "status": "Not generated",
-      "file": null
+      "status": "Needs generation",
+      "file": null,
+      "preview_file": null,
+      "template": "classic",
+      "masthead": "వార్తా వారపత్రిక",
+      "story_ids": []
     },
     "AP": {
-      "status": "Not generated",
-      "file": null
+      "status": "Needs generation",
+      "file": null,
+      "preview_file": null,
+      "template": "classic",
+      "masthead": "వార్తా వారపత్రిక",
+      "story_ids": []
     }
   },
   "logs": [
@@ -88,6 +141,83 @@
       "stage": "translate",
       "status": "Not implemented",
       "message": "Connect Kannada, Malayalam, Tamil and Telugu translation."
+    },
+    {
+      "stage": "fetch",
+      "status": "Failed",
+      "message": "No enabled news sources. Add an RSS feed or website in Source Manager.",
+      "at": "2026-11-19T00:04:27.483072+05:30"
+    },
+    {
+      "stage": "validate",
+      "status": "Failed",
+      "message": "No content to validate. Fetch news or add a manual story first.",
+      "at": "2026-11-19T00:04:40.853287+05:30"
+    },
+    {
+      "stage": "fetch",
+      "status": "Failed",
+      "message": "No enabled news sources. Add an RSS feed or website in Source Manager.",
+      "at": "2026-11-19T00:04:44.912960+05:30"
+    },
+    {
+      "stage": "fetch",
+      "status": "Failed",
+      "message": "No enabled news sources. Add an RSS feed or website in Source Manager.",
+      "at": "2026-11-19T00:06:35.077573+05:30"
+    },
+    {
+      "stage": "validate",
+      "status": "Completed",
+      "message": "1 eligible stories; 0 held for review; 0 duplicates; 0 excluded.",
+      "at": "2026-11-19T00:06:36.635983+05:30"
+    },
+    {
+      "stage": "classify",
+      "status": "Completed",
+      "message": "0 classifications updated; 0 stories held for review. Manual corrections preserved.",
+      "at": "2026-11-19T00:06:40.823267+05:30"
+    },
+    {
+      "stage": "process",
+      "status": "Completed",
+      "message": "0 stories processed. Existing results and manual edits reused.",
+      "at": "2026-11-19T00:06:43.209536+05:30"
+    },
+    {
+      "stage": "translate",
+      "status": "Failed",
+      "message": "Cannot load Archive/llms.py. Check its existing SDK imports and API keys in .env.",
+      "at": "2026-11-19T00:06:45.292545+05:30"
+    },
+    {
+      "stage": "translate",
+      "status": "Failed",
+      "message": "Cannot load Archive/llms.py. Check its existing SDK imports and API keys in .env.",
+      "at": "2026-11-19T00:06:57.005106+05:30"
+    },
+    {
+      "stage": "arrange",
+      "status": "Failed",
+      "message": "Run 'Translate editions' first for the selected editions.",
+      "at": "2026-11-19T00:07:12.275404+05:30"
+    },
+    {
+      "stage": "arrange",
+      "status": "Failed",
+      "message": "Run 'Translate editions' first for the selected editions.",
+      "at": "2026-11-19T00:07:59.160104+05:30"
+    },
+    {
+      "stage": "generate",
+      "status": "Failed",
+      "message": "Run 'Arrange content' first for the selected editions.",
+      "at": "2026-11-19T00:08:01.389180+05:30"
     }
-  ]
+  ],
+  "stage_scope": {
+    "translate": [],
+    "arrange": [],
+    "generate": []
+  }
 }

@@ -3,5 +3,7 @@ __pycache__/
 .env
 storage/uploads/*
 storage/output/*
+storage/images/*
+static/fonts/*
 !storage/uploads/.gitkeep
 !storage/output/.gitkeep

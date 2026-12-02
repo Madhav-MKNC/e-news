@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Action required | SA News{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">Notice</span><h1>Could not complete</h1></div></div>
+<div class="notice notice-error" style="margin:0;width:100%">{{ message }}</div>
+<div class="mt-24"><a class="btn btn-ghost" href="{{ url_for('dashboard', start=start, end=end) }}">Back to dashboard</a></div>
+{% endblock %}

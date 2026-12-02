@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Templates & Ads | SA News{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Design</span><h1>Templates, mastheads and ads</h1><p>Each edition prints up to {{ max_pages }} pages. The banner appears at the top of page one.</p></div>
+</div>
+<div class="grid grid-2" style="margin-bottom:18px">
+  {% for key, design in designs.items() %}
+  <div class="panel panel-body">
+    <span class="pill pill-brand">{{ design.name }}</span>
+    <p style="margin:10px 0 0;color:var(--muted);font-size:13px">{{ design.description }}</p>
+  </div>
+  {% endfor %}
+</div>
+<form method="post" enctype="multipart/form-data" class="panel">
+  <div class="panel-head"><h2>Edition design</h2><span class="hint">SA News branding is applied automatically</span></div>
+  <div class="panel-body stack">
+    {{ form_fields() }}
+    <div class="grid grid-2">
+      <div><label class="form-label">Banner title</label><input class="form-control" name="banner_title" maxlength="120" value="{{ edition.editions.KA.banner_title or 'SA News' }}" required></div>
+      <div><label class="form-label">Banner note</label><input class="form-control" name="banner_note" maxlength="240" value="{{ edition.editions.KA.banner_note or '' }}"></div>
+    </div>
+    <div><label class="form-label">Banner / ad image</label><input class="form-control" type="file" name="banner_image" accept="image/jpeg,image/png,image/webp,image/gif"><div class="form-text">Optional wide image. Without one, the styled SA News house ad is used.</div></div>
+    {% if edition.editions.KA.banner_image %}<label class="inline" style="gap:8px"><input type="checkbox" name="remove_banner" value="1"> Remove current banner image</label>{% endif %}
+    {% for code, info in states.items() %}{% set item = edition.editions[code] %}
+    <div class="grid grid-2" style="align-items:end;border-top:1px solid var(--line);padding-top:16px">
+      <div><strong>{{ code }} · {{ info.name }}</strong><div class="muted" style="font-size:12px">{{ info.language }}</div>
+        <div style="margin-top:10px"><label class="form-label">Design</label><select class="form-select" name="template_{{ code }}">{% for key, design in designs.items() %}<option value="{{ key }}" {% if item.template == key %}selected{% endif %}>{{ design.name }}</option>{% endfor %}</select></div>
+      </div>
+      <div><label class="form-label">Newspaper masthead</label><input class="form-control" name="masthead_{{ code }}" value="{{ item.masthead }}" maxlength="150" required></div>
+    </div>
+    {% endfor %}
+    <div><button class="btn btn-brand">Save design and ads</button></div>
+  </div>
+</form>
+{% endblock %}

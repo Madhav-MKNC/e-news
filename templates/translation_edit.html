@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Edit translation | SA News{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Language desk</span><h1>{{ language_name }} translation</h1><p>Native script is required. Manual edits are preserved.</p></div>
+  <div class="page-actions"><a class="btn btn-ghost" href="{{ url_for('translations', language=language, start=start, end=end) }}">All translations</a></div>
+</div>
+{% if translation.get('needs_review') %}<div class="notice notice-warning" style="margin:0 0 18px;width:100%">Source copy changed. Compare and save this translation before publication.</div>{% endif %}
+<div class="row-split">
+  <section class="panel"><div class="panel-head"><h2>Newspaper copy</h2></div><div class="panel-body">
+    <h3 style="font-size:17px">{{ story.processed_title or story.title }}</h3>
+    <p class="muted">{{ story.summary }}</p>
+    <div class="preserve-lines">{{ story.processed_body or story.body }}</div>
+    {% if story.image_caption %}<p class="muted mt-18" style="font-size:12px">Caption: {{ story.image_caption }}</p>{% endif %}
+    <details class="original"><summary>Original article</summary><div class="preserve-lines mt-18">{{ story.original_body }}</div></details>
+  </div></section>
+  <section class="panel"><div class="panel-head"><h2>{{ language_name }} copy</h2></div><div class="panel-body">
+    <form method="post" class="stack">
+      {{ form_fields() }}
+      <div><label class="form-label">Headline</label><input class="form-control" name="title" value="{{ translation.get('title', '') }}" required></div>
+      <div><label class="form-label">Summary</label><textarea class="form-control" name="summary" rows="3" required>{{ translation.get('summary', '') }}</textarea></div>
+      <div><label class="form-label">Article content</label><textarea class="form-control" name="body" rows="16" required>{{ translation.get('body', '') }}</textarea></div>
+      <div><label class="form-label">Image caption</label><textarea class="form-control" name="image_caption" rows="2">{{ translation.get('image_caption', '') }}</textarea></div>
+      <div><button class="btn btn-brand">Save translation</button></div>
+    </form>
+  </div></section>
+</div>
+{% endblock %}

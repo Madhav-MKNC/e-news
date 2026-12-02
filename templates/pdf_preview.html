@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} PDF | SA News{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Output</span><h1>{{ code }} · PDF preview</h1><p>{{ start }} to {{ end }}</p></div>
+  <div class="page-actions"><a class="btn btn-ghost" href="{{ url_for('downloads', start=start, end=end) }}">All downloads</a><a class="btn btn-brand" href="{{ url_for('download_newspaper', code=code, start=start, end=end) }}">Download PDF</a></div>
+</div>
+<iframe title="{{ code }} newspaper PDF" class="pdf-preview" src="{{ url_for('download_newspaper', code=code, start=start, end=end, inline='1') }}"></iframe>
+<p class="muted mt-18" style="font-size:12px">If your browser cannot display PDFs, use Download PDF.</p>
+{% endblock %}

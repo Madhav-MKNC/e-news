@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ masthead }} | SA News | {{ start }} - {{ end }}</title>
+  <style>{{ css.replace('FONT_DATA', font)|safe }}</style>
+</head>
+<body class="{{ design }}">
+<main id="newspaper" class="newspaper"></main>
+
+<template id="masthead">
+  <header class="masthead">
+    <div class="edition-card">
+      <strong>SA News {{ state }}</strong>
+      {{ labels.about_short }}
+      <div style="margin-top:1.5mm">{{ labels.cities_line }}</div>
+    </div>
+    <div class="brand">
+      <div class="brand-row">
+        <div class="logo-box"><span class="sa">SA</span><span class="news">NEWS</span></div>
+        <div class="state-name">{{ masthead }}</div>
+      </div>
+      <div class="tagline">{{ labels.tagline }}</div>
+      <div class="brand-rule"></div>
+    </div>
+    <div class="edition-right">
+      <div class="weather">
+        <strong>{{ labels.week }} {{ start }} – {{ end }}</strong>
+        {{ labels.edition_note }}
+        <div>{{ labels.banner_contact }}</div>
+      </div>
+    </div>
+  </header>
+  <div class="location-strip">{{ labels.cities_line }}</div>
+  <div class="date-strip"><span>{{ labels.week }}: {{ start }} – {{ end }}</span><span>www.sanews.in</span><span>{{ state }} | SA News</span></div>
+  <div class="banner">
+    {% if banner.image %}<img src="{{ banner.image }}" alt="{{ banner.title }}">{% endif %}
+    <div class="banner-text">
+      <div class="ad-label">{{ labels.advertisement }}</div>
+      <h2>{{ banner.title }}</h2>
+      <p>{{ banner.note }}</p>
+    </div>
+  </div>
+</template>
+
+<template id="running-header">
+  <div class="running">
+    <span class="mini-logo">SA NEWS</span>
+    <span>{{ masthead }} | {{ state }}</span>
+    <span>{{ start }} – {{ end }}</span>
+  </div>
+</template>
+
+<template id="house">
+  <aside class="house">
+    <h4>{{ labels.about_title }}</h4>
+    <p>{{ labels.about_body }}</p>
+    <p class="contact">{{ labels.banner_contact }}</p>
+  </aside>
+</template>
+
+<div id="lead-source">
+  <article class="story lead-story" data-lead="1">
+    <div class="lead-copy">
+      <h2>{{ lead.title }}</h2>
+      {% if lead.summary %}<p class="deck">{{ lead.summary }}</p>{% endif %}
+      <div class="meta">{{ lead.published_date }} | {{ lead.category|capitalize }}</div>
+      {% for paragraph in lead.paragraphs[:2] %}<p>{{ paragraph }}</p>{% endfor %}
+      <div class="references">{{ labels.sources }}: {% for reference in lead.references %}{% if reference.url %}<a href="{{ reference.url }}">{{ reference.name }}</a>{% else %}{{ reference.name }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</div>
+    </div>
+    {% if lead.image %}<figure><img src="{{ lead.image }}" alt="{{ lead.caption }}">{% if lead.caption or lead.credit %}<figcaption>{{ lead.caption }}{% if lead.credit %} {{ labels.credit }}: {{ lead.credit }}{% endif %}</figcaption>{% endif %}</figure>{% endif %}
+  </article>
+</div>
+
+<div id="source-content">
+{% for category, stories in sections.items() %}{% if stories %}
+<div class="section-group" data-category="{{ category }}" data-title="{{ labels[category] }}"></div>
+{% for story in stories %}<article class="story" data-category="{{ category }}">
+  <h3>{{ story.title }}</h3><div class="meta">{{ story.published_date }}</div>
+  {% if story.summary %}<p class="summary">{{ story.summary }}</p>{% endif %}
+  {% if story.image %}<figure><img src="{{ story.image }}" alt="{{ story.caption }}">{% if story.caption or story.credit %}<figcaption>{{ story.caption }}{% if story.credit %} {{ labels.credit }}: {{ story.credit }}{% endif %}</figcaption>{% endif %}</figure>{% endif %}
+  {% for paragraph in story.paragraphs %}<p class="article-paragraph">{{ paragraph }}</p>{% endfor %}
+  <div class="references">{{ labels.sources }}: {% for reference in story.references %}{% if reference.url %}<a href="{{ reference.url }}">{{ reference.name }}</a>{% else %}{{ reference.name }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</div>
+</article>{% endfor %}
+{% endif %}{% endfor %}
+</div>
+
+<script>
+window.paginateNewspaper = function() {
+  const root = document.getElementById('newspaper');
+  root.replaceChildren();
+  const MAX_PAGES = {{ max_pages }};
+  const print = matchMedia('print').matches;
+  const bounded = print || innerWidth > 900;
+  const columnCount = {{ columns }};
+  let page, columns, columnIndex = 0, pageNumber = 0, height = Infinity, lastCategory = null, lastHeading = null;
+
+  function addPage() {
+    if (pageNumber >= MAX_PAGES) return false;
+    pageNumber++;
+    page = document.createElement('section');
+    page.className = 'sheet';
+    page.appendChild((pageNumber === 1 ? document.getElementById('masthead') : document.getElementById('running-header')).content.cloneNode(true));
+    if (pageNumber === 1) {
+      const lead = document.querySelector('#lead-source .lead-story').cloneNode(true);
+      page.appendChild(lead);
+    }
+    const grid = document.createElement('div');
+    grid.className = 'columns';
+    grid.style.gridTemplateColumns = 'repeat(' + columnCount + ', minmax(0, 1fr))';
+    columns = [];
+    for (let i = 0; i < columnCount; i++) {
+      const column = document.createElement('div');
+      column.className = 'column';
+      grid.appendChild(column); columns.push(column);
+    }
+    page.appendChild(grid); root.appendChild(page); columnIndex = 0;
+    height = bounded
+      ? page.clientHeight - (grid.getBoundingClientRect().top - page.getBoundingClientRect().top)
+        - parseFloat(getComputedStyle(page).paddingBottom) - 1
+      : Infinity;
+    return true;
+  }
+
+  function nextColumn() {
+    columnIndex++;
+    if (columnIndex < columnCount) return true;
+    return addPage();
+  }
+
+  function columnFits(node) {
+    const column = columns[columnIndex];
+    column.appendChild(node);
+    return column.scrollHeight <= height;
+  }
+
+  function placeSection(category, title) {
+    if (category === lastCategory) return true;
+    const heading = document.createElement('h2');
+    heading.className = 'section-title' + (category === 'international' ? ' alt' : '');
+    heading.textContent = title;
+    if (columnFits(heading)) { lastCategory = category; lastHeading = heading; return true; }
+    heading.remove();
+    if (!nextColumn()) return false;
+    if (columnFits(heading)) { lastCategory = category; lastHeading = heading; return true; }
+    heading.remove();
+    return false;
+  }
+
+  function addArticle(source, category, title) {
+    if (!placeSection(category, title)) return 'overflow';
+    const article = source.cloneNode(true);
+    const paragraphs = Array.from(article.querySelectorAll('.article-paragraph'));
+    const references = article.querySelector('.references');
+    paragraphs.forEach(node => node.remove());
+    if (references) references.remove();
+    columns[columnIndex].appendChild(article);
+    // Move the header (with its section heading) when it cannot fit in this column.
+    if (columns[columnIndex].scrollHeight > height) {
+      article.remove();
+      const previous = columnIndex;
+      if (!nextColumn()) return 'overflow';
+      if (lastHeading && previous < columnIndex && lastHeading.parentElement === columns[previous]) {
+        columns[columnIndex].appendChild(lastHeading);
+      }
+      columns[columnIndex].appendChild(article);
+    }
+    let segment = article;
+
+    function newSegment() {
+      segment = document.createElement('article');
+      segment.className = 'story continued';
+      segment.appendChild(source.querySelector('h3').cloneNode(true));
+      columns[columnIndex].appendChild(segment);
+    }
+
+    function continueArticle() {
+      if (!nextColumn()) return false;
+      newSegment();
+      return true;
+    }
+
+    for (const paragraph of paragraphs) {
+      segment.appendChild(paragraph);
+      if (columns[columnIndex].scrollHeight <= height) continue;
+      paragraph.remove();
+      if (!continueArticle()) return 'overflow';
+      segment.appendChild(paragraph);
+      if (columns[columnIndex].scrollHeight <= height) continue;
+      paragraph.remove();
+      const words = paragraph.textContent.split(/\s+/);
+      let offset = 0;
+      while (offset < words.length) {
+        const piece = document.createElement('p');
+        piece.className = 'article-paragraph';
+        segment.appendChild(piece);
+        let low = 1, high = words.length - offset, accepted = 0;
+        while (low <= high) {
+          const count = Math.floor((low + high) / 2);
+          piece.textContent = words.slice(offset, offset + count).join(' ');
+          if (columns[columnIndex].scrollHeight <= height) { accepted = count; low = count + 1; }
+          else high = count - 1;
+        }
+        if (!accepted) {
+          piece.remove();
+          if (!segment.querySelector('.article-paragraph')) return 'overflow';
+          if (!continueArticle()) return 'overflow';
+          continue;
+        }
+        piece.textContent = words.slice(offset, offset + accepted).join(' ');
+        offset += accepted;
+        if (offset < words.length && !continueArticle()) return 'overflow';
+      }
+    }
+    if (references) {
+      segment.appendChild(references);
+      if (columns[columnIndex].scrollHeight > height) {
+        references.remove();
+        if (!continueArticle()) return 'overflow';
+        segment.appendChild(references);
+        if (columns[columnIndex].scrollHeight > height) references.remove();
+      }
+    }
+    return 'placed';
+  }
+
+  function finish() {
+    const all = Array.from(root.querySelectorAll('.column')).reverse();
+    for (const column of all) {
+      const house = document.getElementById('house').content.cloneNode(true);
+      column.appendChild(house);
+      if (column.scrollHeight <= height) return;
+      if (column.lastElementChild) column.removeChild(column.lastElementChild);
+    }
+  }
+
+  if (!addPage()) return;
+  const queue = Array.from(document.getElementById('source-content').children);
+  let overflowed = false;
+  for (const node of queue) {
+    if (node.classList.contains('section-group')) {
+      node.dataset.placed = '1';
+      continue;
+    }
+    const group = node.previousElementSibling;
+    const category = node.dataset.category;
+    const title = group && group.dataset ? group.dataset.title : category;
+    const outcome = addArticle(node, category, title);
+    if (outcome === 'overflow') { overflowed = true; break; }
+  }
+  if (overflowed) {
+    const note = document.createElement('p');
+    note.className = 'more-note';
+    note.textContent = '{{ labels.more_note }}';
+    const column = columns[columnIndex];
+    if (column) { column.appendChild(note); if (column.scrollHeight > height) note.remove(); }
+  }
+  finish();
+};
+
+Promise.all([document.fonts.load('16px Newspaper'), ...Array.from(document.images, image => image.decode().catch(() => {}))])
+  .then(() => window.paginateNewspaper())
+  .catch(error => {
+    const message = document.createElement('p'); message.textContent = error.message;
+    document.getElementById('newspaper').appendChild(message);
+  });
+</script>
+</body>
+</html>

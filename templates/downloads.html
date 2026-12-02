@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Downloads | SA News{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Output</span><h1>Newspaper downloads</h1><p>{{ start }} to {{ end }} · five state editions</p></div>
+  <div class="page-actions"><a class="btn btn-brand" href="{{ url_for('download_all', start=start, end=end) }}">Download all (ZIP)</a></div>
+</div>
+<section class="panel"><div class="panel-body table-wrap">
+  <table class="table">
+    <thead><tr><th>Edition</th><th>Language</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>{% for code, info in states.items() %}{% set item = edition.editions[code] %}<tr>
+      <td><strong>{{ code }} · {{ info.name }}</strong></td><td>{{ info.language }}</td>
+      <td><span class="pill {{ 'pill-ok' if item.file and item.status == 'Generated' else 'pill-muted' }}">{{ item.status }}</span></td>
+      <td><div class="action-row">
+        {% if item.file and item.status == 'Generated' %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('pdf_preview', code=code, start=start, end=end) }}">Preview</a>
+        <a class="btn btn-brand btn-sm" href="{{ url_for('download_newspaper', code=code, start=start, end=end) }}">Download PDF</a>
+        {% else %}
+        <form method="post" action="{{ url_for('generate_newspapers', code=code) }}" data-task>{{ form_fields() }}<button class="btn btn-ghost btn-sm">Generate</button></form>
+        {% endif %}
+      </div></td>
+    </tr>{% endfor %}</tbody>
+  </table>
+</div></section>
+{% endblock %}

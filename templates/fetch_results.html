@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Fetch results | SA News{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Collection</span><h1>Fetch results</h1><p>{{ start }} to {{ end }}</p></div>
+  <div class="page-actions"><a class="btn btn-ghost" href="{{ url_for('news_library', start=start, end=end) }}">Review collected news</a></div>
+</div>
+{% if results %}
+<div class="stat-row">
+  <div class="stat"><span>Sources checked</span><strong>{{ results.sources_checked }}</strong></div>
+  <div class="stat"><span>Entries found</span><strong>{{ results.articles_found }}</strong></div>
+  <div class="stat brand"><span>New stories</span><strong>{{ results.articles_added }}</strong></div>
+  <div class="stat"><span>Held for review</span><strong>{{ results.held_for_review }}</strong></div>
+</div>
+<section class="panel"><div class="panel-body table-wrap">
+  <table class="table">
+    <thead><tr><th>Source</th><th>Found</th><th>Added</th><th>Held</th><th>Duplicates</th><th>Errors</th></tr></thead>
+    <tbody>{% for result in results.source_results %}<tr>
+      <td><strong>{{ result.source }}</strong></td><td>{{ result.found }}</td><td>{{ result.added }}</td><td>{{ result.held_for_review }}</td><td>{{ result.duplicates }}</td>
+      <td class="muted" style="font-size:11.5px">{% for error in result.errors %}<div>{{ error }}</div>{% else %}None{% endfor %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+</div></section>
+{% else %}
+<section class="panel"><div class="empty">No fetch results for this period. Add sources, then run Fetch news.</div></section>
+{% endif %}
+{% endblock %}

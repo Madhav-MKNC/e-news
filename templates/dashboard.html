@@ -1,193 +1,86 @@
-{% extends "base.html" %} {% block title %}Dashboard · Weekly E-Newspaper{%
-endblock %} {% block content %}
-<div
-    class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4"
->
-    <div>
-        <h3 class="mb-1">Newspaper dashboard</h3>
-        <div class="text-secondary">
-            Run individual stages or the full workflow.
-        </div>
-    </div>
-    <form
-        method="post"
-        action="{{ url_for('select_edition') }}"
-        class="d-flex flex-wrap gap-2 align-items-end"
-    >
-        <div>
-            <label class="form-label small">Coverage start</label
-            ><input
-                class="form-control"
-                type="date"
-                name="start"
-                value="{{ start }}"
-                required
-            />
-        </div>
-        <div>
-            <label class="form-label small">Coverage end</label
-            ><input
-                class="form-control"
-                type="date"
-                name="end"
-                value="{{ end }}"
-                required
-            />
-        </div>
-        <button class="btn btn-outline-dark">Open edition</button>
+{% extends "base.html" %}
+{% block title %}Dashboard | SA News{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Weekly edition</span>
+    <h1>Dashboard</h1>
+    <p>{{ start }} to {{ end }} · Asia/Kolkata · editions are limited to {{ max_pages }} pages</p>
+  </div>
+  <div class="page-actions">
+    <form method="post" action="{{ url_for('select_edition') }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div><label class="form-label" for="start">Start</label><input id="start" class="form-control" type="date" name="start" value="{{ start }}" required></div>
+      <div><label class="form-label" for="end">End</label><input id="end" class="form-control" type="date" name="end" value="{{ end }}" required></div>
+      <button class="btn btn-ghost">Open</button>
     </form>
+    <a class="btn btn-ghost" href="{{ url_for('add_manual_item', start=start, end=end) }}">Add story</a>
+    <form method="post" action="{{ url_for('generate_newspapers') }}" data-task>{{ form_fields() }}<button class="btn btn-brand">Generate all</button></form>
+  </div>
 </div>
 
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-body">
-        <div class="small text-secondary text-uppercase fw-semibold mb-1">
-            Selected coverage period
+{% if not ai_configured %}<div class="notice notice-warning" style="margin:0 0 18px;width:100%">AI is not configured. Set LLM_API_URL, LLM_API_KEY and LLM_MODEL in .env, then retry the AI stages.</div>{% endif %}
+
+<div class="stat-row">
+  <div class="stat"><span>Scraped stories</span><strong>{{ counts.scraped }}</strong></div>
+  <div class="stat"><span>Manual stories</span><strong>{{ counts.manual }}</strong></div>
+  <div class="stat brand"><span>Eligible for print</span><strong>{{ counts.included }}</strong></div>
+  <div class="stat"><span>Held for review</span><strong>{{ counts.review }}</strong></div>
+</div>
+
+<div class="row-split">
+  <section class="panel">
+    <div class="panel-head"><h2>Pipeline</h2><span class="hint">Run any stage independently</span></div>
+    <div class="panel-body">
+      <form method="post" action="{{ url_for('run_stage', stage='fetch') }}" data-task class="inline" style="margin-bottom:10px">
+        {{ form_fields() }}<button class="btn btn-ghost">Fetch news from all sources</button>
+      </form>
+      {% for key, label in stages %}
+      <div class="stage-row">
+        <div>
+          <h3>{{ label }}</h3>
+          <div class="status">
+            <span class="pill {{ 'pill-ok' if edition.stage_status.get(key, '').startswith('Completed') else ('pill-warn' if edition.stage_status.get(key) == 'Failed' else 'pill-muted') }}">{{ edition.stage_status.get(key, 'Not run') }}</span>
+            {% if edition.stage_scope.get(key) %}<span class="muted"> · {{ edition.stage_scope[key]|join(', ') }}</span>{% endif %}
+          </div>
         </div>
-        <h5 class="mb-0">
-            {{ start }} <span class="text-secondary">to</span> {{ end }}
-        </h5>
-        <div class="small text-secondary mt-2">
-            All scraping and editorial validation must enforce this exact date
-            window.
+        <form method="post" action="{{ url_for('run_stage', stage=key) }}" data-task>{{ form_fields() }}<button class="btn btn-ghost btn-sm">Run</button></form>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>State editions</h2><a href="{{ url_for('template_selection', start=start, end=end) }}">Design &amp; ads</a></div>
+    <div class="panel-body">
+      {% for code, info in states.items() %}{% set item = edition.editions[code] %}
+      <div class="edition-row">
+        <div>
+          <strong>{{ code }} · {{ info.name }}</strong>
+          <div class="sub">{{ info.language }} · {{ item.template }} · <span class="pill {{ 'pill-ok' if item.file and item.status == 'Generated' else 'pill-muted' }}">{{ item.status }}</span></div>
         </div>
-    </div>
-</div>
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="mb-0">Pipeline</h5>
-    <span class="small text-secondary">Each stage can run independently</span>
-</div>
-<div class="row g-3 mb-4">
-    {% for key, label in stages %}
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm border-0">
-            <div class="card-body">
-                <div
-                    class="d-flex justify-content-between align-items-center mb-2"
-                >
-                    <h6 class="mb-0">{{ label }}</h6>
-                    <span class="badge text-bg-secondary"
-                        >{{ edition.stage_status.get(key, 'Not run') }}</span
-                    >
-                </div>
-                <form
-                    method="post"
-                    action="{{ url_for('run_stage', stage=key) }}"
-                >
-                    <input
-                        type="hidden"
-                        name="start"
-                        value="{{ start }}"
-                    /><input type="hidden" name="end" value="{{ end }}" />
-                    <button class="btn btn-sm btn-outline-primary w-100">
-                        Run stage
-                    </button>
-                </form>
-            </div>
+        <div class="action-row">
+          <form method="post" action="{{ url_for('generate_newspapers', code=code) }}" data-task>{{ form_fields() }}<button class="btn btn-ghost btn-sm">{{ 'Regenerate' if item.file else 'Generate' }}</button></form>
+          {% if code in edition.stage_scope.get('arrange', []) %}<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="{{ url_for('preview_newspaper', code=code, start=start, end=end) }}">Layout</a>{% endif %}
+          {% if item.file and item.status == 'Generated' %}<a class="btn btn-ghost btn-sm" href="{{ url_for('pdf_preview', code=code, start=start, end=end) }}">PDF</a><a class="btn btn-brand btn-sm" href="{{ url_for('download_newspaper', code=code, start=start, end=end) }}">Download</a>{% endif %}
         </div>
+      </div>
+      {% endfor %}
     </div>
-    {% endfor %}
+  </section>
 </div>
 
-<div class="card shadow-sm border-0 mb-4">
-    <div class="card-body">
-        <h5 class="mb-3">State editions</h5>
-        <div class="row g-2">
-            {% for code, info in states.items() %}
-            <div class="col-6 col-md">
-                <div class="edition-tile">
-                    <div class="fw-bold">{{ code }}</div>
-                    <div class="small text-secondary">{{ info.name }}</div>
-                    <div class="small">{{ info.language }}</div>
-                    <span class="badge text-bg-light mt-2"
-                        >{{ edition.editions[code].status }}</span
-                    >
-                </div>
-            </div>
-            {% endfor %}
-        </div>
+<section class="panel mt-18">
+  <div class="panel-head"><h2>Recent activity</h2><span class="hint">{{ edition.logs|length }} events</span></div>
+  <div class="panel-body">
+    {% for log in edition.logs[-10:]|reverse %}
+    <div class="stage-row">
+      <div><h3>{{ log.stage|capitalize }}</h3><div class="status">{{ log.message }}</div></div>
+      <div class="status">{{ log.get('at', '')[:16] }} · {{ log.status }}</div>
     </div>
-</div>
+    {% else %}<div class="empty">No activity yet. Fetch news to begin.</div>{% endfor %}
+  </div>
+</section>
 
-<div class="card shadow-sm border-0 mb-4">
-    <div class="card-body">
-        <h5 class="mb-3">Add manual content</h5>
-        <form
-            method="post"
-            action="{{ url_for('add_manual_item') }}"
-            enctype="multipart/form-data"
-        >
-            <input type="hidden" name="start" value="{{ start }}" /><input
-                type="hidden"
-                name="end"
-                value="{{ end }}"
-            />
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label">Headline</label
-                    ><input class="form-control" name="title" required />
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Category</label
-                    ><select class="form-select" name="category">
-                        <option value="local">Local</option>
-                        <option value="national">National</option>
-                        <option value="international">International</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">State (for local)</label
-                    ><select class="form-select" name="state">
-                        {% for code, info in states.items() %}
-                        <option value="{{ code }}">
-                            {{ code }} · {{ info.name }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-12">
-                    <label class="form-label">Content</label
-                    ><textarea
-                        class="form-control"
-                        rows="3"
-                        name="body"
-                        required
-                    ></textarea>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Image (optional)</label
-                    ><input
-                        class="form-control"
-                        type="file"
-                        name="image"
-                        accept="image/*"
-                    />
-                </div>
-                <div class="col-md-6 d-flex align-items-end">
-                    <button class="btn btn-dark w-100">
-                        Add to content pipeline
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div class="d-flex justify-content-between align-items-center">
-    <div class="small text-secondary">
-        Starter scaffold: stage buttons are wired, but processing modules still
-        need implementation.
-    </div>
-    <form
-        method="post"
-        action="{{ url_for('reset_temporary') }}"
-        onsubmit="
-            return confirm('Clear temporary uploads and generated outputs?');
-        "
-    >
-        <button class="btn btn-sm btn-outline-danger">
-            Clear temporary files
-        </button>
-    </form>
-</div>
+<form method="post" action="{{ url_for('reset_temporary') }}" class="mt-24" data-confirm="Clear uploaded images and generated PDFs? Article text and edition records will remain.">{{ form_fields() }}<button class="btn btn-danger-ghost btn-sm">Clear temporary files</button></form>
 {% endblock %}

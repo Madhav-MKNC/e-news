@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sources | SA News{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Collection</span><h1>News sources</h1><p>RSS feeds and public article pages. Paywalls and logins are never bypassed.</p></div>
+</div>
+<div class="row-split">
+  <section class="panel">
+    <div class="panel-head"><h2>{{ 'Edit source' if editing else 'Add source' }}</h2>{% if editing %}<a href="{{ url_for('source_manager', start=start, end=end) }}">Cancel</a>{% endif %}</div>
+    <div class="panel-body">
+      <form method="post" class="stack">
+        {{ form_fields() }}{% if editing %}<input type="hidden" name="source_id" value="{{ editing.id }}">{% endif %}
+        <div><label class="form-label">Source name</label><input class="form-control" name="name" value="{{ editing.name if editing else '' }}" required></div>
+        <div><label class="form-label">Feed or website URL</label><input class="form-control" type="url" name="url" value="{{ editing.url if editing else '' }}" required></div>
+        <div><label class="form-label">Type</label><select class="form-select" name="source_type">{% for value, label in [('rss', 'RSS / Atom'), ('website', 'Website')] %}<option value="{{ value }}" {% if editing and editing.source_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">Default category</label><select class="form-select" name="category">{% for category in categories %}<option value="{{ category }}" {% if (editing and editing.category == category) or (not editing and category == 'national') %}selected{% endif %}>{{ category|capitalize }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">State for local news</label><select class="form-select" name="state">{% for code, info in states.items() %}<option value="{{ code }}" {% if editing and editing.state == code %}selected{% endif %}>{{ info.name }}</option>{% endfor %}</select></div>
+        <div><button class="btn btn-brand">Save source</button></div>
+      </form>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Configured sources</h2><span class="hint">{{ sources|length }} total</span></div>
+    <div class="panel-body table-wrap">
+      <table class="table">
+        <thead><tr><th>Source</th><th>Category</th><th>Status</th><th>Last fetch</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>{% for source in sources %}<tr>
+          <td><strong>{{ source.name }}</strong><div class="muted" style="font-size:11.5px;word-break:break-all">{{ source.url }}</div><div class="muted" style="font-size:11px">{{ source.source_type }}</div></td>
+          <td>{{ source.category|capitalize }}{% if source.category == 'local' %}<div class="muted" style="font-size:11.5px">{{ source.state }}</div>{% endif %}</td>
+          <td><span class="pill {{ 'pill-ok' if source.active else 'pill-muted' }}">{{ 'Active' if source.active else 'Disabled' }}</span></td>
+          <td class="muted" style="font-size:11.5px">{% if source.last_fetch %}{{ source.last_fetch.at[:16] }}<div>{{ source.last_fetch.added }} added · {{ source.last_fetch.held_for_review }} held</div>{% if source.last_fetch.errors %}<div style="color:#a11226">{{ source.last_fetch.errors|length }} errors</div>{% endif %}{% else %}Not fetched{% endif %}</td>
+          <td><div class="action-row">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('source_manager', edit=source.id, start=start, end=end) }}">Edit</a>
+            <form method="post" action="{{ url_for('change_source', source_id=source.id, action='toggle') }}">{{ form_fields() }}<button class="btn btn-ghost btn-sm">{{ 'Disable' if source.active else 'Enable' }}</button></form>
+            <form method="post" action="{{ url_for('change_source', source_id=source.id, action='delete') }}" data-confirm="Delete this source?">{{ form_fields() }}<button class="btn btn-danger-ghost btn-sm">Delete</button></form>
+          </div></td>
+        </tr>{% else %}<tr><td colspan="5"><div class="empty">No sources yet. Add a public RSS feed to collect news automatically.</div></td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
